@@ -1,0 +1,9 @@
+scope = "city"
+# Run the watchdog on Codex so it does not share Claude's rate-limit
+# failure mode — the agent that recovers walled Claude sessions must not be
+# wallable by the same limit. Provider preset is defined in city.toml
+# ([providers.codex] base = "builtin:codex").
+provider = "codex"
+wake_mode = "fresh"
+work_dir = ".gc/agents/argos"
+max_active_sessions = 1

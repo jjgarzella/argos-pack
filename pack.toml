@@ -30,10 +30,13 @@
 name = "argos"
 schema = 2
 
-# Keep the `argos` identity resident. The reconciler re-wakes it each
-# patrol tick (`mode = "always"`); `wake_mode = "fresh"` in the agent.toml
-# gives every wake a clean provider context for single-pass triage.
+# Reserve the `argos` identity but do NOT keep it resident. With
+# `mode = "on_demand"` the reconciler no longer re-wakes argos on every
+# patrol tick (which made it wake ~every 1-2 min and burn tokens); instead
+# the `argos-patrol` cooldown order (orders/argos-patrol.toml) wakes it on a
+# 4h cadence. `wake_mode = "fresh"` in the agent.toml still gives every wake
+# a clean provider context for single-pass triage.
 [[named_session]]
 template = "argos"
 scope = "city"
-mode = "always"
+mode = "on_demand"

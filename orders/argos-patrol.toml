@@ -1,0 +1,32 @@
+# argos-patrol — wake the Argos watchdog on a slow cadence.
+#
+# Argos is a city-scoped persistent named session (agents/argos), NOT a
+# formula. With `mode = "on_demand"` on its [[named_session]] (pack.toml) the
+# controller no longer re-wakes it on every patrol tick — this order is what
+# brings it up.
+#
+# TRIGGER = cooldown, every 4 hours. ACTION = a direct controller exec that
+# wakes the named session (`gc session wake argos.argos`), bypassing the
+# agent/formula pipeline — no wisp is poured. The wake stamps an explicit
+# wake request; the reconciler consumes it on its next tick and starts a
+# fresh argos pass (wake_mode = "fresh"). argos runs one single-pass triage,
+# drain-acks, and exits; on_demand keeps it asleep until the next 4h fire.
+# Net: argos wakes ~every 4h instead of ~every controller tick.
+#
+# CADENCE = 4h by overseer decision (mc-fmt) to make argos MUCH lighter on
+# tokens (it runs on Codex at reasoning_effort=xhigh). ACCEPTED TRADEOFF: a
+# rate-limit-walled / frozen session may wait up to ~4h before argos notices
+# and recovers it. Do NOT add event-driven wakes to compensate unless asked.
+#
+# Exec orders run directly by the controller from the city scope root and
+# cannot target a pool (that is the formula/wisp path). argos's own
+# concurrency cap (agent.toml max_active_sessions = 1, wake_mode = "fresh")
+# still bounds it to a single fresh-context instance per wake. This mirrors
+# labtech-tick (a cooldown order) but wakes a session instead of pouring a
+# formula wisp, because argos is a persistent named session, not a formula.
+
+[order]
+description = "Wake the Argos watchdog on a 4h cadence (token-light patrol)"
+trigger = "cooldown"
+interval = "4h"
+exec = "gc session wake argos.argos"

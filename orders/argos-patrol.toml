@@ -13,10 +13,12 @@
 # drain-acks, and exits; on_demand keeps it asleep until the next 4h fire.
 # Net: argos wakes ~every 4h instead of ~every controller tick.
 #
-# CADENCE = 4h by overseer decision (mc-fmt) to make argos MUCH lighter on
-# tokens (it runs on Codex at reasoning_effort=xhigh). ACCEPTED TRADEOFF: a
-# rate-limit-walled / frozen session may wait up to ~4h before argos notices
-# and recovers it. Do NOT add event-driven wakes to compensate unless asked.
+# CADENCE = 4h by default: it balances token cost against recovery latency.
+# argos typically runs at high reasoning effort, so every wake is expensive.
+# ACCEPTED TRADEOFF: a rate-limit-walled / frozen session may wait up to ~4h
+# before argos notices and recovers it. Do NOT add event-driven wakes to
+# compensate unless asked; retune `interval` below if that tradeoff is wrong
+# for your city.
 #
 # Exec orders run directly by the controller from the city scope root and
 # cannot target a pool (that is the formula/wisp path). argos's own
